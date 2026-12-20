@@ -2,7 +2,7 @@
 
 VB.NET + ASP.NET Core + Blazor（Interactive Server）でつくる、リアルタイムチャットです。
 `.razor` ファイルも自前の JavaScript も使わず、画面は `ComponentBase` を継承した VB.NET クラスの
-`BuildRenderTree` で `RenderTreeBuilder` を使って組み立てています。メッセージはサーバーに保存しません。
+`BuildRenderTree` で `RenderTreeBuilder` を使って組み立てています。過去ログはサーバーに保存しません。
 
 ## 構成
 
@@ -28,7 +28,10 @@ VB.NET + ASP.NET Core + Blazor（Interactive Server）でつくる、リアル�
 ## ポイント
 
 - `.razor` ファイルが無いと SDK が `blazor.web.js` を組み込まないため、`VB2lazor.vbproj` で `RequiresAspNetWebAssets` を `true` にしています。
-- 開発実行時は `Development` 環境（`My Project/launchSettings.json`）で起動します。`Production` 環境で `dotnet run` すると `blazor.web.js` を配信できません（publish 後は問題ありません）。
+- `dotnet run` は `My Project/launchSettings.json` により `Development` 環境で起動します。`launchSettings.json` を使わずに起動すると（`dotnet run --no-launch-profile` など）`Production` 環境になり、`blazor.web.js` の取得が 500 エラーになります。
+  - `blazor.web.js` の実体の場所はビルド時のマニフェスト（`bin/Debug/net10.0/VB2lazor.staticwebassets.runtime.json`）に書かれており、`WebApplication.CreateBuilder` はこれを `Development` 環境でしか読み込まないためです。
+  - `dotnet publish` した成果物は `wwwroot/_framework` に `blazor.web.js` がコピーされるため、`Production` でも動きます。
+  - publish せずに `Production` で確認したい場合は、`Program.vb` で `builder.WebHost.UseStaticWebAssets()` を呼びます（ローカル確認用）。
 - タイムラインは CSS の `flex-direction: column-reverse` で常に最新行が見えるようにしており、スクロール用の JavaScript は不要です。
 
 ## ライセンス
